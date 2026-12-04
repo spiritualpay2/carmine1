@@ -509,14 +509,64 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
 .m-act:hover{background:rgba(225,165,104,.2);border-color:rgba(225,165,104,.45);color:#f1c99c}
 .mini-prog{position:absolute;left:0;bottom:0;z-index:2;height:2px;width:0;background:var(--red);transition:width .25s linear}
 
-/* ---------- splitscreen: player owns the right side, vault stays live on the left ---------- */
-body.split .topbar{margin-right:var(--splitw)}
-body.split main{margin-left:auto;margin-right:var(--splitw)}
-body.split .toast{left:calc((100vw - var(--splitw)) / 2)}
-.player.split{left:auto;width:var(--splitw);border-left:1px solid var(--border)}
+/* ---------- true splitscreen: two independent video panes side by side ---------- */
+.split-view{position:fixed;inset:0;z-index:50;background:#080807;display:none}
+.split-view.open{display:block;animation:pin .28s var(--ease)}
+.sp-bar{position:absolute;top:0;left:0;right:0;height:48px;z-index:7;display:flex;align-items:center;gap:8px;padding:0 10px;
+  background:#0d0907;border-bottom:1px solid var(--border)}
+.sp-bar .sp-h{font-family:var(--font-display);font-style:italic;font-size:19px;letter-spacing:-.01em;margin:0 6px 0 4px;white-space:nowrap}
+.sp-bar .icon-btn[aria-pressed="true"]{background:var(--foreground);color:var(--background);border-color:transparent}
+.sp-bar .icon-btn.lbl{width:auto;padding:0 11px;gap:7px;display:inline-flex;align-items:center;font-size:11.5px;font-weight:500;white-space:nowrap}
+.sp-bar .icon-btn.lbl svg{width:15px;height:15px}
+.sp-stage{position:absolute;inset:48px 0 0 0;display:flex;flex-direction:row;gap:2px;background:#1c1611}
+.split-view.col .sp-stage{flex-direction:column}
+.sp-pane{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;background:#080807}
+.sp-pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#080807}
+.sp-pane.active::after{content:"";position:absolute;inset:0;border:2px solid rgba(225,165,104,.5);pointer-events:none;z-index:4}
+.sp-pane .vig.top{height:84px}.sp-pane .vig.bot{height:120px}
+.split-view.idle .vig{opacity:0}
+.split-view.idle .sp-pane.has-video .sp-top{opacity:0;pointer-events:none}
+.split-view.idle .sp-pane.has-video .sp-bot{opacity:0;pointer-events:none}
+.split-view.idle .sp-stage{cursor:none}
+.sp-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:7px;padding:10px;transition:opacity .3s}
+.sp-num{width:22px;height:22px;flex:none;border-radius:6px;display:grid;place-items:center;font-family:var(--font-mono);font-size:10px;
+  background:rgba(20,15,12,.82);border:1px solid rgba(255,255,255,.14);color:var(--primary)}
+.sp-title{flex:1;min-width:0;font-family:var(--font-display);font-style:italic;font-size:17px;color:#e2dbd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.sp-bot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 12px 8px;display:flex;flex-direction:column;gap:2px;transition:opacity .3s}
+.sp-bot .ctl-row{gap:5px}
+.sp-bot .icon-btn{width:32px;height:32px}
+.sp-bot .icon-btn svg{width:16px;height:16px}
+.sp-bot .icon-btn.rate{width:46px;min-width:46px}
+.sp-bot .time{margin:0 4px;font-size:10px}
+.sp-pane .bigplay,.sp-pane .spin,.sp-pane .errmsg{z-index:3}
+.sp-pane .errmsg{width:min(380px,calc(100% - 28px));padding:18px}
+.sp-empty{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(225,165,104,.07),transparent 65%),#0b0806}
+.sp-pane:not(.has-video) .sp-empty{display:flex}
+.sp-pane:not(.has-video) video,.sp-pane:not(.has-video) .sp-bot,.sp-pane:not(.has-video) .vig,.sp-pane:not(.has-video) .sp-top .sp-title{display:none}
+.sp-empty b{font-family:var(--font-display);font-style:italic;font-weight:400;font-size:26px}
+.sp-empty p{font-family:var(--font-prose);font-size:13.5px;color:var(--mut)}
+.sp-pick{position:absolute;inset:48px 0 0 0;z-index:8;display:none;place-items:center;padding:16px;background:rgba(13,9,7,.72);backdrop-filter:blur(5px)}
+.sp-pick.show{display:grid}
+.sp-pick-card{width:min(600px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:11px;background:rgba(20,15,12,.98);border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.sp-pick-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.sp-pick-head h3{flex:1;font-family:var(--font-display);font-style:italic;font-weight:400;font-size:22px}
+.sp-pick-list{overflow:auto;padding:6px}
+.sp-row{width:100%;display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:8px;text-align:left;transition:background .15s}
+.sp-row:hover,.sp-row:focus-visible{background:var(--accent)}
+.sp-row .th{width:84px;aspect-ratio:16/9;flex:none;border-radius:5px;overflow:hidden;background:#0c0a09;display:grid;place-items:center;color:var(--mut)}
+.sp-row .th img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-row .th svg{width:18px;height:18px}
+.sp-row .tx{flex:1;min-width:0}
+.sp-row .tt{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-row .ss{font-family:var(--font-mono);font-size:10px;color:var(--mut);margin-top:3px}
+.sp-row .on{font-family:var(--font-mono);font-size:9.5px;color:var(--primary);border:1px solid rgba(225,165,104,.3);border-radius:4px;padding:2px 6px}
+.sp-none{padding:26px;text-align:center;color:var(--mut);font-family:var(--font-prose);font-size:14px}
 @media(max-width:700px){
-  :root{--splitw:100vw}
-  body.split .topbar,body.split main{margin-right:0}
+  .split-view .sp-stage{flex-direction:column}
+  .sp-bar .icon-btn.lbl span{display:none}
+  .sp-bar .sp-h{display:none}
+  .sp-bot .vol-wrap input{display:none}
 }
 @media(max-width:830px){
   .bar-in{gap:9px}
@@ -578,6 +628,10 @@ body.split .toast{left:calc((100vw - var(--splitw)) / 2)}
       <input id="searchInput" type="text" placeholder="Search vault  ( / )" spellcheck="false" autocomplete="off">
     </div>
     <div class="top-actions">
+      <button class="tool" id="btnSplitTop" title="Splitscreen — play two videos side by side">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg>
+        <span class="tl">Split</span>
+      </button>
       <button class="tool" id="btnBackup" title="Download a backup file with every link and watch position">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
         <span class="tl">Backup</span>
@@ -622,6 +676,7 @@ body.split .toast{left:calc((100vw - var(--splitw)) / 2)}
   <div class="p-top">
     <button class="icon-btn" id="btnBack" aria-label="Back to gallery"></button>
     <button class="icon-btn" id="btnMini" aria-label="Minimize player" title="Minimize to the bottom-right corner and keep browsing"></button>
+    <button class="icon-btn" id="btnSplit" aria-label="Splitscreen" title="Splitscreen — two videos side by side (S)"></button>
     <div class="p-title" id="pTitle"></div>
     <div class="spacer"></div>
     <button class="icon-btn" id="btnHelp" aria-label="Keyboard shortcuts"></button>
@@ -662,7 +717,7 @@ body.split .toast{left:calc((100vw - var(--splitw)) / 2)}
   <div class="mini-bar">
     <span class="mini-title" id="miniTitle"></span>
     <button class="m-act" id="miniExpand" aria-label="Return to player" title="Return to the player"></button>
-    <button class="m-act" id="miniSplit" aria-label="Splitscreen" title="Splitscreen — vault on the left, video on the right"></button>
+    <button class="m-act" id="miniSplit" aria-label="Splitscreen" title="Splitscreen — two videos side by side"></button>
     <button class="m-act" id="miniClose" aria-label="Dismiss" title="Dismiss"></button>
   </div>
   <span class="mini-prog" id="miniProg"></span>
@@ -678,6 +733,27 @@ body.split .toast{left:calc((100vw - var(--splitw)) / 2)}
     <button class="m-act" id="mini2Close" aria-label="Dismiss" title="Dismiss"></button>
   </div>
   <span class="mini-prog" id="mini2Prog"></span>
+</div>
+
+<!-- true splitscreen: two independent players side by side -->
+<div class="split-view" id="splitView" aria-hidden="true">
+  <div class="sp-bar" id="spBar">
+    <button class="icon-btn lbl" id="spExit" title="Back to the single full player"></button>
+    <span class="sp-h">Splitscreen</span>
+    <span class="spacer"></span>
+    <button class="icon-btn lbl" id="spSwap" title="Swap the two videos (W)"></button>
+    <button class="icon-btn lbl" id="spSync" aria-pressed="false" title="Sync: play, pause and seek both videos together (Y)"></button>
+    <button class="icon-btn" id="spLayout" title="Switch between side-by-side and stacked (V)"></button>
+    <button class="icon-btn" id="spFs" title="Fullscreen (F)"></button>
+    <button class="icon-btn" id="spClose" title="Close splitscreen (Esc)"></button>
+  </div>
+  <div class="sp-stage" id="spStage"></div>
+  <div class="sp-pick" id="spPick">
+    <div class="sp-pick-card">
+      <div class="sp-pick-head"><h3 id="spPickTitle">Choose a video</h3><button class="icon-btn" id="spPickClose" aria-label="Close"></button></div>
+      <div class="sp-pick-list" id="spPickList"></div>
+    </div>
+  </div>
 </div>
 
 <div class="rate-pop" id="ratePop" role="menu"></div>
@@ -1003,6 +1079,8 @@ function helpModal(){
     +row('M','Mute')+row('F','Fullscreen')
     +row('N / P','Next / previous video')+row('C','Cycle fit mode')
     +row('I','Picture in picture')+row('0 – 9','Jump to %')
+    +row('S','Splitscreen (two videos side by side)')
+    +row('1 / 2 · Y · W · V','Splitscreen: pick pane · sync · swap · layout')
     +row('/','Search vault')+row('Esc','Exit fullscreen / close player')
     +'</div><div class="m-row"><button class="btn-ghost2" data-close>Close</button></div>');
 }
@@ -1048,6 +1126,7 @@ function exitFsIfAny(){
    keeps it playing; body lock only applies to the full overlay so the vault
    stays scrollable and clickable next to the mini / split pane. */
 function setSlot(mode){
+  if(mode==='split'){enterSplit();return;}
   if(mode==='mini'){
     exitFsIfAny();
     player.classList.remove('open','split','idle');player.setAttribute('aria-hidden','true');
@@ -1073,7 +1152,7 @@ function openPlayer(id){
   const i=order.indexOf(id);if(i<0)return;
   const nv=vids.find(v=>v.id===id);if(!nv)return;
   if(pState==='mini'&&cur&&cur.id===id){setSlot('full');return;}
-  if(pState==='split'){if(cur&&cur.id===id)return;setSecondary(id);return;}
+  if(pState==='split'){splitLoad(id);return;}
   if(pState==='mini'&&cur)demoteToSecondary();
   cur=nv;
   pTitle.textContent=cur.title;
@@ -1275,11 +1354,12 @@ emdNext.addEventListener('click',()=>setEndMode('next'));
 renderEndMode();
 document.addEventListener('fullscreenchange',()=>{
   btnFs.innerHTML=document.fullscreenElement?I.min:I.max;
+  if(window.spFs)spFs.innerHTML=document.fullscreenElement?I.min:I.max;
   syncCardCV();
   /* floating UI must live inside the fullscreen element to stay visible */
   const fsEl=document.fullscreenElement;
   [ratePop,toastEl,modal].forEach(el=>{
-    const home=fsEl?player:document.body;
+    const home=fsEl||document.body;
     if(el.parentElement!==home)home.appendChild(el);
   });
 });
@@ -1343,6 +1423,7 @@ document.addEventListener('pointerdown',e=>{
 
 /* close */
 function closePlayer(){
+  if(pState==='split'){closeSplit();return;}
   const watched=cur;
   savePos();clearTimeout(endedT);
   stopSecondary();
@@ -1359,6 +1440,323 @@ function closePlayer(){
   refreshCardProgress(watched);updateStats();
 }
 
+
+/* ================= true splitscreen =================
+   Two fully independent players (own <video>, seek bar, volume, speed, fit)
+   side by side. They play at the same time; the right pane starts muted so
+   the audio does not clash. "Sync" optionally ties play / pause / seek together. */
+I.swap=S('<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/>');
+I.link=S('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>');
+I.rows=S('<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M2.5 12h19"/>');
+const splitView=$('#splitView'),spStage=$('#spStage'),spPick=$('#spPick'),spPickList=$('#spPickList'),spPickTitle=$('#spPickTitle'),
+  spExit=$('#spExit'),spSwap=$('#spSwap'),spSync=$('#spSync'),spLayout=$('#spLayout'),spFs=$('#spFs'),spClose=$('#spClose'),
+  btnSplit=$('#btnSplit'),btnSplitTop=$('#btnSplitTop');
+btnSplit.innerHTML=I.splitv;
+spExit.innerHTML=I.back+'<span>Single player</span>';
+spSwap.innerHTML=I.swap+'<span>Swap</span>';
+spSync.innerHTML=I.link+'<span>Sync</span>';
+spLayout.innerHTML=I.rows;spFs.innerHTML=I.max;spClose.innerHTML=I.x;
+$('#spPickClose').innerHTML=I.x;
+let spActive=0,spSyncOn=false,spIdleT=null,spPickFor=0,spHinted=false,spLock=false;
+
+function mkPane(i){
+  const el=document.createElement('div');el.className='sp-pane';el.dataset.i=i;
+  el.innerHTML='<video playsinline preload="auto"></video>'
+   +'<div class="sp-empty"><b>Pane '+(i+1)+'</b><p>Nothing playing here yet.</p><button class="btn-red" data-a="choose">'+I.film+'<span>Choose a video</span></button></div>'
+   +'<div class="vig top"></div><div class="vig bot"></div>'
+   +'<div class="sp-top"><span class="sp-num">'+(i+1)+'</span><span class="sp-title"></span>'
+   +'<button class="icon-btn" data-a="choose" title="Choose another video for this pane"></button>'
+   +'<button class="icon-btn" data-a="clear" title="Empty this pane"></button></div>'
+   +'<button class="bigplay" data-a="big" aria-label="Play"></button><div class="spin"></div>'
+   +'<div class="errmsg"><b>Cannot play this video</b><p>The source may be offline, unsupported by your browser, or blocking direct playback.</p></div>'
+   +'<div class="sp-bot"><div class="seek"><div class="rail"><div class="buf"></div><div class="fill"></div><span class="knob"></span></div><div class="tip">0:00</div></div>'
+   +'<div class="ctl-row"><button class="icon-btn" data-a="play" aria-label="Play / pause"></button>'
+   +'<span class="time">0:00 / 0:00</span><div class="spacer"></div>'
+   +'<div class="vol-wrap"><button class="icon-btn" data-a="mute" aria-label="Mute"></button><input type="range" min="0" max="1" step="0.01" aria-label="Volume"></div>'
+   +'<button class="icon-btn rate" data-a="rate" aria-label="Playback speed">1\u00d7</button>'
+   +'<button class="icon-btn" data-a="fit" aria-label="Cycle video fit"></button></div></div>';
+  const q=s=>el.querySelector(s);
+  const P={i,el,v:q('video'),rec:null,scrub:false,fitI:0,wasVol:.9,pend:0,lastSave:0,
+    title:q('.sp-title'),big:q('.bigplay'),spin:q('.spin'),err:q('.errmsg'),seek:q('.seek'),fill:q('.fill'),buf:q('.buf'),
+    knob:q('.knob'),tip:q('.tip'),time:q('.time'),vol:q('input[type=range]'),
+    bPlay:q('[data-a=play]'),bMute:q('[data-a=mute]'),bRate:q('[data-a=rate]'),bFit:q('[data-a=fit]')};
+  q('[data-a=choose].icon-btn').innerHTML=I.film;q('[data-a=clear]').innerHTML=I.x;
+  P.big.innerHTML=I.play;P.bPlay.innerHTML=I.play;P.bMute.innerHTML=I.vol;P.bFit.innerHTML=I.fit;
+  P.v.volume=0.9;
+  return P;
+}
+const panes=[mkPane(0),mkPane(1)];
+panes.forEach(p=>spStage.appendChild(p.el));
+const other=p=>panes[1-p.i];
+function pUI(p){
+  const v=p.v,d=v.duration||0,f=d?Math.min(1,v.currentTime/d):0;
+  p.fill.style.transform='scaleX('+f+')';p.knob.style.left=(f*100)+'%';
+  p.time.textContent=fmtTime(v.currentTime)+' / '+fmtTime(d);
+}
+function pVol(p){
+  const v=p.v;p.vol.value=v.muted?0:v.volume;
+  p.vol.style.setProperty('--x',((v.muted?0:v.volume)*100)+'%');
+  p.bMute.innerHTML=(v.muted||v.volume===0)?I.volx:I.vol;
+}
+function pPlay(p){const v=p.v;if(!p.rec)return;
+  if(v.paused){const r=v.play();if(r&&r.catch)r.catch(()=>{});}else v.pause();}
+function pLoad(p,rec,time,paused,rate){
+  if(p.rec&&p.rec!==rec)pSave(p);
+  p.rec=rec;p.el.classList.add('has-video');
+  p.title.textContent=rec.title;p.err.classList.remove('show');p.big.classList.remove('show');p.spin.classList.add('show');
+  const v=p.v;
+  p.pend=(time!=null)?(time>1?time:0):((rec.pos>8&&rec.dur&&rec.pos<rec.dur-5)?rec.pos:0);
+  const rt=rate||1;v.defaultPlaybackRate=rt;
+  v.src=rec.url;v.load();v.playbackRate=rt;p.bRate.textContent=rt+'\u00d7';
+  v.style.objectFit=FITS[p.fitI][0];
+  pUI(p);pVol(p);
+  if(!paused){const r=v.play();if(r&&r.catch)r.catch(()=>{p.big.classList.add('show');p.spin.classList.remove('show');});}
+  else{p.big.classList.add('show');}
+  spWake();
+}
+function pSave(p,force){
+  if(!p.rec)return;
+  if(p.v.currentTime)p.rec.pos=p.v.currentTime;
+  const n=Date.now();if(force||n-p.lastSave>3000){p.lastSave=n;save();}
+}
+function pStop(p){
+  if(p.rec)pSave(p,true);
+  try{p.v.pause();}catch(e){}
+  p.v.removeAttribute('src');try{p.v.load();}catch(e){}
+  p.rec=null;p.el.classList.remove('has-video');
+  p.spin.classList.remove('show');p.big.classList.remove('show');p.err.classList.remove('show');
+  p.fill.style.transform='scaleX(0)';p.buf.style.transform='scaleX(0)';p.knob.style.left='0';
+  p.time.textContent='0:00 / 0:00';p.bPlay.innerHTML=I.play;p.title.textContent='';
+}
+panes.forEach(p=>{
+  const v=p.v;
+  v.addEventListener('loadstart',()=>{if(p.rec)p.spin.classList.add('show');});
+  v.addEventListener('loadedmetadata',()=>{
+    if(!p.rec)return;
+    if(!p.rec.dur&&isFinite(v.duration))p.rec.dur=v.duration;
+    if(p.pend&&isFinite(v.duration)){try{v.currentTime=Math.min(p.pend,Math.max(0,v.duration-.5));}catch(e){}p.pend=0;}
+    pUI(p);
+  });
+  v.addEventListener('playing',()=>{p.spin.classList.remove('show');p.err.classList.remove('show');});
+  v.addEventListener('canplay',()=>p.spin.classList.remove('show'));
+  v.addEventListener('waiting',()=>{if(p.rec)p.spin.classList.add('show');});
+  v.addEventListener('seeked',()=>{p.spin.classList.remove('show');pUI(p);});
+  v.addEventListener('play',()=>{p.bPlay.innerHTML=I.pause;p.big.classList.remove('show');spWake();});
+  v.addEventListener('pause',()=>{if(!p.rec)return;p.bPlay.innerHTML=I.play;p.big.classList.add('show');pSave(p,true);spWake();});
+  v.addEventListener('ended',()=>{
+    if(!p.rec)return;p.rec.pos=p.rec.dur||p.rec.pos;save();
+    if(endMode==='replay'){v.currentTime=0;const r=v.play();if(r&&r.catch)r.catch(()=>{});}
+  });
+  v.addEventListener('error',()=>{if(!v.getAttribute('src'))return;p.spin.classList.remove('show');p.err.classList.add('show');});
+  v.addEventListener('timeupdate',()=>{if(!p.scrub)pUI(p);pSave(p);});
+  v.addEventListener('progress',()=>{
+    try{if(v.buffered.length&&v.duration)p.buf.style.transform='scaleX('+Math.min(1,v.buffered.end(v.buffered.length-1)/v.duration)+')';}catch(e){}
+  });
+  v.addEventListener('volumechange',()=>pVol(p));
+  /* click video toggles play (single click) */
+  let ct=null;
+  v.addEventListener('click',()=>{if(ct)return;ct=setTimeout(()=>{ct=null;pPlay(p);syncFrom(p,'toggle');},220);});
+  v.addEventListener('dblclick',()=>{clearTimeout(ct);ct=null;spToggleFs();});
+  /* seek bar */
+  const pct=e=>{const r=p.seek.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));};
+  const seekTo=e=>{if(!v.duration)return;const f=pct(e);v.currentTime=f*v.duration;p.fill.style.transform='scaleX('+f+')';p.knob.style.left=(f*100)+'%';syncFrom(p,'seek');};
+  p.seek.addEventListener('pointerdown',e=>{p.scrub=true;p.seek.classList.add('scrubbing');try{p.seek.setPointerCapture(e.pointerId);}catch(x){}seekTo(e);});
+  p.seek.addEventListener('pointermove',e=>{const f=pct(e);p.tip.style.left=(f*100)+'%';p.tip.textContent=fmtTime((v.duration||0)*f);if(p.scrub)seekTo(e);});
+  const up=()=>{p.scrub=false;p.seek.classList.remove('scrubbing');};
+  p.seek.addEventListener('pointerup',up);p.seek.addEventListener('pointercancel',up);
+  p.vol.addEventListener('input',()=>{v.volume=+p.vol.value;v.muted=v.volume===0;if(v.volume>0)p.wasVol=v.volume;});
+  /* buttons */
+  p.el.addEventListener('click',e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;
+    const a=b.dataset.a;
+    if(a==='play'||a==='big'){pPlay(p);syncFrom(p,'toggle');}
+    else if(a==='mute'){if(!v.muted&&v.volume===0){v.volume=p.wasVol||.9;v.muted=false;}else v.muted=!v.muted;}
+    else if(a==='rate'){const i=RATES.indexOf(v.playbackRate);const r=RATES[(i+1)%RATES.length];v.playbackRate=r;v.defaultPlaybackRate=r;p.bRate.textContent=r+'\u00d7';syncFrom(p,'rate');}
+    else if(a==='fit'){p.fitI=(p.fitI+1)%FITS.length;v.style.objectFit=FITS[p.fitI][0];toast('Pane '+(p.i+1)+' — '+FITS[p.fitI][1]);}
+    else if(a==='choose')openPick(p.i);
+    else if(a==='clear'){pStop(p);}
+  });
+  p.el.addEventListener('pointerdown',()=>setActive(p.i));
+});
+function setActive(i){spActive=i;panes.forEach(p=>p.el.classList.toggle('active',p.i===i));}
+
+/* optional sync between panes */
+function syncFrom(p,what){
+  if(!spSyncOn||spLock)return;const o=other(p);if(!o.rec||!p.rec)return;
+  spLock=true;
+  try{
+    if(what==='toggle'){
+      if(p.v.paused){o.v.pause();}else{const r=o.v.play();if(r&&r.catch)r.catch(()=>{});}
+    }else if(what==='seek'){
+      try{o.v.currentTime=Math.min(p.v.currentTime,Math.max(0,(o.v.duration||p.v.currentTime)-.2));}catch(e){}
+    }else if(what==='rate'){o.v.playbackRate=p.v.playbackRate;o.v.defaultPlaybackRate=p.v.playbackRate;o.bRate.textContent=p.v.playbackRate+'\u00d7';}
+  }finally{setTimeout(()=>{spLock=false;},60);}
+}
+
+/* picker */
+function openPick(i){
+  spPickFor=i;spPickTitle.textContent='Choose a video for pane '+(i+1);
+  spPickList.innerHTML='';
+  const list=order.map(id=>vids.find(v=>v.id===id)).filter(Boolean);
+  if(!list.length){const d=document.createElement('div');d.className='sp-none';d.textContent='Your vault is empty. Close splitscreen and add a video link first.';spPickList.appendChild(d);}
+  list.forEach(v=>{
+    const b=document.createElement('button');b.className='sp-row';b.dataset.id=v.id;
+    const th=document.createElement('div');th.className='th';
+    if(v.hasThumb&&THUMBS[v.id]){const im=new Image();im.src=THUMBS[v.id];im.alt='';th.appendChild(im);}else th.innerHTML=I.film;
+    const tx=document.createElement('div');tx.className='tx';
+    const tt=document.createElement('div');tt.className='tt';tt.textContent=v.title;
+    const ss=document.createElement('div');ss.className='ss';
+    ss.textContent=v.dur?fmtTime(v.dur)+(v.pos>8?' · at '+fmtTime(v.pos):''):'—';
+    tx.appendChild(tt);tx.appendChild(ss);b.appendChild(th);b.appendChild(tx);
+    const here=panes.find(p=>p.rec===v);
+    if(here){const m=document.createElement('span');m.className='on';m.textContent='Pane '+(here.i+1);b.appendChild(m);}
+    spPickList.appendChild(b);
+  });
+  spPick.classList.add('show');
+  const f=spPickList.querySelector('.sp-row');if(f)f.focus();
+}
+function closePick(){spPick.classList.remove('show');}
+spPickList.addEventListener('click',e=>{
+  const b=e.target.closest('.sp-row');if(!b)return;
+  const rec=vids.find(v=>v.id===b.dataset.id);if(!rec)return;
+  const p=panes[spPickFor];
+  const o=other(p);
+  /* same video in the other pane is fine — they are independent players */
+  pLoad(p,rec);setActive(p.i);closePick();
+  if(spSyncOn&&o.rec){/* nothing: sync only ties transport actions */}
+  if(p.i===1&&!spHinted&&!p.v.muted===false){}
+});
+$('#spPickClose').addEventListener('click',closePick);
+spPick.addEventListener('click',e=>{if(e.target===spPick)closePick();});
+function splitLoad(id){
+  const rec=vids.find(v=>v.id===id);if(!rec)return;
+  let p=panes.find(x=>!x.rec)||panes[spActive];
+  pLoad(p,rec);setActive(p.i);
+}
+
+/* idle UI */
+function spWake(){
+  splitView.classList.remove('idle');clearTimeout(spIdleT);
+  spIdleT=setTimeout(()=>{if(splitView.classList.contains('open')&&panes.some(p=>p.rec&&!p.v.paused)&&!spPick.classList.contains('show'))splitView.classList.add('idle');},2800);
+}
+splitView.addEventListener('pointermove',spWake);splitView.addEventListener('pointerdown',spWake);
+
+/* enter / leave */
+function enterSplit(){
+  if(pState==='split')return;
+  exitFsIfAny();clearTimeout(endedT);
+  let L=null,R=null;
+  if(cur){savePos();L={rec:cur,time:vid.currentTime,paused:vid.paused,rate:vid.playbackRate};}
+  if(cur2){R={rec:cur2,time:vid2.currentTime,paused:vid2.paused,rate:vid2.playbackRate};}
+  const vv=vid.volume,vm=vid.muted;
+  cur=null;
+  try{vid.pause();}catch(e){}
+  vid.removeAttribute('src');try{vid.load();}catch(e){}
+  stopSecondary();
+  player.classList.remove('open','split','idle');player.setAttribute('aria-hidden','true');
+  miniBox.classList.remove('show');miniBox.setAttribute('aria-hidden','true');miniProg.style.width='0';
+  player.insertBefore(vid,player.firstChild);
+  closeRatePop();
+  document.body.classList.remove('split');document.body.classList.add('lock');
+  splitView.classList.add('open');splitView.classList.remove('idle');splitView.setAttribute('aria-hidden','false');
+  pState='split';syncCardCV();
+  panes[0].v.volume=vv;panes[0].v.muted=vm;
+  panes[1].v.volume=vv;panes[1].v.muted=true;
+  spFs.innerHTML=document.fullscreenElement?I.min:I.max;
+  setActive(0);
+  if(L)pLoad(panes[0],L.rec,L.time,L.paused,L.rate);
+  if(R)pLoad(panes[1],R.rec,R.time,R.paused,R.rate);
+  if(!L&&!R)openPick(0);
+  else if(!R){openPick(1);}
+  if(R||L){if(!spHinted){spHinted=true;toast('Pane 2 starts muted — use its speaker button for sound');}}
+}
+function teardownSplit(){
+  clearTimeout(spIdleT);closePick();exitFsIfAny();
+  const snaps=panes.map(p=>p.rec?{rec:p.rec,time:p.v.currentTime,paused:p.v.paused,rate:p.v.playbackRate}:null);
+  panes.forEach(pStop);
+  splitView.classList.remove('open','idle');splitView.setAttribute('aria-hidden','true');
+  return snaps;
+}
+function exitSplit(){
+  if(pState!=='split')return;
+  let [A,B]=teardownSplit();
+  if(!A&&B){A=B;B=null;}
+  if(!A){document.body.classList.remove('lock');pState=null;syncCardCV();updateStats();return;}
+  cur=A.rec;if(A.time>1)cur.pos=A.time;
+  pTitle.textContent=cur.title;errMsg.classList.remove('show');bigPlay.classList.remove('show');
+  setSlot('full');
+  spin.classList.add('show');
+  pendResume=A.time>1?A.time:0;pendQuiet=true;
+  miniTitle.textContent=cur.title;miniProg.style.width='0';
+  vid.defaultPlaybackRate=A.rate;vid.src=cur.url;vid.load();vid.playbackRate=A.rate;btnRate.textContent=A.rate+'\u00d7';applyFit();
+  if(!A.paused){const r=vid.play();if(r&&r.catch)r.catch(()=>{bigPlay.classList.add('show');spin.classList.remove('show');});}
+  else bigPlay.classList.add('show');
+  wake();
+  if(B)playSecondaryAt(B.rec,B.time,B.paused,B.rate);
+}
+function closeSplit(){
+  const snaps=teardownSplit();
+  document.body.classList.remove('lock','split');
+  cur=null;pState=null;syncCardCV();
+  snaps.forEach(s=>{if(s)refreshCardProgress(s.rec);});updateStats();
+}
+function spSwapPanes(){
+  const a=panes[0],b=panes[1];
+  const sn=p=>p.rec?{rec:p.rec,time:p.v.currentTime,paused:p.v.paused,rate:p.v.playbackRate}:null;
+  const A=sn(a),B=sn(b);
+  const am=a.v.muted,bm=b.v.muted,av=a.v.volume,bv=b.v.volume;
+  panes.forEach(p=>{if(p.rec)pSave(p,true);});
+  if(B)pLoad(a,B.rec,B.time,B.paused,B.rate);else pStop(a);
+  if(A)pLoad(b,A.rec,A.time,A.paused,A.rate);else pStop(b);
+  a.v.volume=bv;a.v.muted=bm;b.v.volume=av;b.v.muted=am;
+  setActive(1-spActive);
+}
+function spToggleFs(){
+  if(document.fullscreenElement){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{});}
+  else if(splitView.requestFullscreen){const p=splitView.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}
+}
+function spToggleSync(){
+  spSyncOn=!spSyncOn;spSync.setAttribute('aria-pressed',String(spSyncOn));
+  toast(spSyncOn?'Sync on — play, pause and seek move together':'Sync off — each pane is independent');
+  if(spSyncOn){const a=panes[0],b=panes[1];
+    if(a.rec&&b.rec){const src=panes[spActive].rec?panes[spActive]:(a.rec?a:b),o=other(src);
+      if(!src.v.paused&&o.v.paused){const r=o.v.play();if(r&&r.catch)r.catch(()=>{});}
+      else if(src.v.paused&&!o.v.paused)o.v.pause();}}
+}
+function spToggleLayout(){splitView.classList.toggle('col');}
+spExit.addEventListener('click',exitSplit);
+spClose.addEventListener('click',closeSplit);
+spSwap.addEventListener('click',spSwapPanes);
+spSync.addEventListener('click',spToggleSync);
+spLayout.addEventListener('click',spToggleLayout);
+spFs.addEventListener('click',spToggleFs);
+btnSplit.addEventListener('click',enterSplit);
+btnSplitTop.addEventListener('click',()=>{if(unlocked)enterSplit();});
+
+function splitKeys(e){
+  const k=e.key.toLowerCase(),p=panes[spActive],v=p.v;
+  if(e.key==='Escape'){if(spPick.classList.contains('show')){closePick();return;}if(!document.fullscreenElement)closeSplit();return;}
+  if(spPick.classList.contains('show')){return;}
+  if(e.key===' '||k==='k'){e.preventDefault();pPlay(p);syncFrom(p,'toggle');}
+  else if(k==='b'){const any=panes.some(x=>x.rec&&!x.v.paused);panes.forEach(x=>{if(!x.rec)return;if(any)x.v.pause();else{const r=x.v.play();if(r&&r.catch)r.catch(()=>{});}});}
+  else if(e.key==='1'||e.key==='2'){setActive(+e.key-1);}
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'||k==='l'||k==='j'){
+    const d=e.key==='ArrowRight'?5:e.key==='ArrowLeft'?-5:k==='l'?10:-10;
+    if(v.duration){v.currentTime=Math.min(v.duration-.2,Math.max(0,v.currentTime+d));syncFrom(p,'seek');}
+  }
+  else if(e.key==='ArrowUp'){e.preventDefault();v.volume=Math.min(1,v.volume+.05);v.muted=false;}
+  else if(e.key==='ArrowDown'){e.preventDefault();v.volume=Math.max(0,v.volume-.05);}
+  else if(k==='m'){v.muted=!v.muted;}
+  else if(k==='f')spToggleFs();
+  else if(k==='c')p.bFit.click();
+  else if(k==='w')spSwapPanes();
+  else if(k==='y')spToggleSync();
+  else if(k==='v')spToggleLayout();
+  else if(k==='o')openPick(spActive);
+  else if(e.key==='?')helpModal();
+}
+setActive(0);
+
 /* ================= keyboard ================= */
 document.addEventListener('keydown',e=>{
   if(!unlocked)return; /* passcode gate */
@@ -1369,7 +1767,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='/'){e.preventDefault();searchInput.focus();}
 });
 function playerKeys(e){
+  if(pState==='split'){splitKeys(e);return;}
   const k=e.key.toLowerCase();
+  if(k==='s'&&pState==='full'){enterSplit();return;}
   if(e.key===' '||k==='k'){e.preventDefault();toggle();}
   else if(e.key==='ArrowRight')nudge(5);
   else if(e.key==='ArrowLeft')nudge(-5);
