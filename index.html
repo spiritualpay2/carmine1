@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>CARMINE — CDN Video Vault</title>
+<title>CARMINE: CDN Video Vault</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0907'/%3E%3Cpath d='M12 9.5v13l11-6.5z' fill='%23e1a568'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,7 +109,7 @@ main{max-width:1520px;margin:0 auto;padding:26px clamp(16px,3vw,40px) 90px}
   transition:border-color .16s,background .16s;
   content-visibility:auto;contain-intrinsic-size:auto 270px;
 }
-/* entering the player disables content-visibility — Chromium renders body display:none
+/* entering the player disables content-visibility, Chromium renders body display:none
    when an element goes fullscreen while c-v:auto cards exist in the page */
 html.nocv .card{content-visibility:visible}
 .card:hover,.card:focus-visible{
@@ -194,7 +194,7 @@ html.nocv .card{content-visibility:visible}
 .vol-wrap input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(225,165,104,.9)}
 .vol-wrap input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(225,165,104,.9)}
 
-/* seek bar — transform-driven for smoothness */
+/* seek bar, transform-driven for smoothness */
 .seek{position:relative;height:24px;display:flex;align-items:center;cursor:pointer;touch-action:none}
 .seek .rail{position:relative;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.16);transition:height .18s var(--ease)}
 .seek:hover .rail,.seek.scrubbing .rail{height:6px}
@@ -466,8 +466,7 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
 
 /* ---------- field input fix: single focus ring + visible caret ----------
    The global :focus-visible ring used to land on the <input> itself while the
-   .field wrapper drew its own :focus-within ring — two highlights at once —
-   and the caret inherited no explicit colour. The wrapper is the one ring;
+   .field wrapper drew its own :focus-within ring, two highlights at once,    and the caret inherited no explicit colour. The wrapper is the one ring;
    inputs inside it stay clean and show a bronze caret. */
 .field input{color:var(--ink);caret-color:var(--red)}
 .field input:focus-visible{outline:0;box-shadow:none!important}
@@ -548,20 +547,20 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
 .sp-empty p{font-family:var(--font-prose);font-size:13.5px;color:var(--mut)}
 .sp-pick{position:absolute;inset:48px 0 0 0;z-index:8;display:none;place-items:center;padding:16px;background:rgba(13,9,7,.72);backdrop-filter:blur(5px)}
 .sp-pick.show{display:grid}
-.sp-pick-card{width:min(600px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:11px;background:rgba(20,15,12,.98);border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.sp-pick-card{width:min(760px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;border-radius:11px;background:rgba(20,15,12,.98);border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
 .sp-pick-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
 .sp-pick-head h3{flex:1;font-family:var(--font-display);font-style:italic;font-weight:400;font-size:22px}
-.sp-pick-list{overflow:auto;padding:6px}
-.sp-row{width:100%;display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:8px;text-align:left;transition:background .15s}
+.sp-pick-list{overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
+.sp-row{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:6px 6px 8px;border-radius:9px;text-align:left;transition:background .15s}
 .sp-row:hover,.sp-row:focus-visible{background:var(--accent)}
-.sp-row .th{width:84px;aspect-ratio:16/9;flex:none;border-radius:5px;overflow:hidden;background:#0c0a09;display:grid;place-items:center;color:var(--mut)}
+.sp-row .th{width:100%;aspect-ratio:1/1;flex:none;border-radius:6px;overflow:hidden;background:#0c0a09;display:grid;place-items:center;color:var(--mut)}
 .sp-row .th img{width:100%;height:100%;object-fit:cover;display:block}
-.sp-row .th svg{width:18px;height:18px}
-.sp-row .tx{flex:1;min-width:0}
-.sp-row .tt{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-row .th svg{width:28px;height:28px}
+.sp-row .tx{min-width:0;padding:0 2px}
+.sp-row .tt{font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .sp-row .ss{font-family:var(--font-mono);font-size:10px;color:var(--mut);margin-top:3px}
-.sp-row .on{font-family:var(--font-mono);font-size:9.5px;color:var(--primary);border:1px solid rgba(225,165,104,.3);border-radius:4px;padding:2px 6px}
-.sp-none{padding:26px;text-align:center;color:var(--mut);font-family:var(--font-prose);font-size:14px}
+.sp-row .on{position:absolute;top:12px;left:12px;font-family:var(--font-mono);font-size:9.5px;color:var(--primary);background:rgba(13,9,7,.88);border:1px solid rgba(225,165,104,.35);border-radius:4px;padding:2px 6px}
+.sp-none{grid-column:1/-1;padding:26px;text-align:center;color:var(--mut);font-family:var(--font-prose);font-size:14px}
 @media(max-width:700px){
   .split-view .sp-stage{flex-direction:column}
   .sp-bar .icon-btn.lbl span{display:none}
@@ -602,6 +601,30 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
 }
 @media(prefers-reduced-motion:reduce){.ambient:before{animation:none}}
 
+
+/* ---------- zoom mode ---------- */
+.player{overflow:hidden}
+.zoom-on video{cursor:grab;touch-action:none}
+.zoom-drag video{cursor:grabbing!important}
+.icon-btn[aria-pressed="true"]{background:rgba(225,165,104,.3);border-color:rgba(225,165,104,.6);color:#f6d9b8}
+
+/* ---------- volume: slider floats out to the left, mute button never moves ---------- */
+.vol-wrap{position:relative}
+.vol-wrap input[type=range]{position:absolute;right:100%;top:50%;transform:translateY(-50%);width:90px;margin:0;opacity:0;pointer-events:none;transition:opacity .18s}
+.vol-wrap:hover input[type=range],.vol-wrap:focus-within input[type=range]{width:90px;margin:0;opacity:1;pointer-events:auto}
+
+/* ---------- performance ---------- */
+/* No live blur over playing video: it is re-computed on every video frame. Solid, slightly
+   more opaque backgrounds look the same and cost almost nothing. */
+.icon-btn,.endmode,.bigplay,.errmsg,.tip,.rate-pop,.toast,.m-card,.sp-pick,.m-back,.topbar,.drop-hint{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.icon-btn,.endmode{background:rgba(20,15,12,.84)}
+.topbar{background:rgba(13,9,7,.97)}
+.sp-pick{background:rgba(13,9,7,.88)}
+.m-back{background:rgba(13,9,7,.8)}
+.drop-hint{background:rgba(13,9,7,.88)}
+/* the gallery background is hidden behind the player anyway, so stop painting it */
+body.lock .ambient{display:none}
 </style>
 </head>
 <body>
@@ -617,7 +640,7 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
     <div class="addbar">
       <div class="field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        <input id="urlInput" type="text" placeholder="Paste a direct video link — cdn.yourhost.com/movie.mp4" spellcheck="false" autocomplete="off">
+        <input id="urlInput" type="text" placeholder="Paste a direct video link, e.g. cdn.yourhost.com/movie.mp4" spellcheck="false" autocomplete="off">
       </div>
       <button class="btn-red" id="btnAdd" aria-label="Add video">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add
@@ -628,7 +651,7 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
       <input id="searchInput" type="text" placeholder="Search vault  ( / )" spellcheck="false" autocomplete="off">
     </div>
     <div class="top-actions">
-      <button class="tool" id="btnSplitTop" title="Splitscreen — play two videos side by side">
+      <button class="tool" id="btnSplitTop" title="Splitscreen: play two videos side by side">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M12 4.5v15"/></svg>
         <span class="tl">Split</span>
       </button>
@@ -636,11 +659,11 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
         <span class="tl">Backup</span>
       </button>
-      <button class="tool" id="btnRestore" title="Restore videos from a backup file — or drop the file anywhere on this page">
+      <button class="tool" id="btnRestore" title="Restore videos from a backup file, or drop the file anywhere on this page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
         <span class="tl">Restore</span>
       </button>
-      <button class="tool sq" id="btnPass" title="Passcode — change your 6-digit lock">
+      <button class="tool sq" id="btnPass" title="Passcode: change your 6-digit lock">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
       </button>
       <button class="tool sq sound-toggle" id="soundToggle" aria-label="Toggle interaction sounds" aria-pressed="true" title="Errata interaction sounds: on">
@@ -662,7 +685,7 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
     <div class="e-card">
       <div class="e-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 7h5M17 17h5"/></svg></div>
       <h2>Your vault is empty</h2>
-      <p>Copy a <b>direct video link</b> from any CDN — a URL that ends in <code>.mp4</code>, <code>.webm</code>, <code>.mkv</code>, <code>.mov</code>… — then paste it into the bar above, or just press <kbd>Ctrl</kbd> + <kbd>V</kbd> anywhere on this page. Multiple links at once work too.</p>
+      <p>Copy a <b>direct video link</b> from any CDN (a URL that ends in <code>.mp4</code>, <code>.webm</code>, <code>.mkv</code>, <code>.mov</code>…), then paste it into the bar above, or just press <kbd>Ctrl</kbd> + <kbd>V</kbd> anywhere on this page. Multiple links at once work too.</p>
       <button class="btn-red" id="btnDemo">Load 3 sample videos</button>
       <p class="e-sub">Samples stream from a public test bucket so you can try the player right away.</p>
     </div>
@@ -676,7 +699,7 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
   <div class="p-top">
     <button class="icon-btn" id="btnBack" aria-label="Back to gallery"></button>
     <button class="icon-btn" id="btnMini" aria-label="Minimize player" title="Minimize to the bottom-right corner and keep browsing"></button>
-    <button class="icon-btn" id="btnSplit" aria-label="Splitscreen" title="Splitscreen — two videos side by side (S)"></button>
+    <button class="icon-btn" id="btnSplit" aria-label="Splitscreen" title="Splitscreen: two videos side by side (S)"></button>
     <div class="p-title" id="pTitle"></div>
     <div class="spacer"></div>
     <button class="icon-btn" id="btnHelp" aria-label="Keyboard shortcuts"></button>
@@ -701,6 +724,7 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
       </div>
       <button class="icon-btn rate" id="btnRate" aria-label="Playback speed">1×</button>
       <button class="icon-btn" id="btnPip" aria-label="Picture in picture"></button>
+      <button class="icon-btn" id="btnZoom" aria-label="Zoom in on the video" aria-pressed="false" title="Zoom in (Z). Press again or Esc to leave"></button>
       <button class="icon-btn" id="btnFit" aria-label="Cycle video fit"></button>
       <button class="icon-btn" id="btnFs" aria-label="Fullscreen"></button>
       <div class="endmode" id="endMode" role="group" aria-label="When the video ends">
@@ -717,7 +741,7 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
   <div class="mini-bar">
     <span class="mini-title" id="miniTitle"></span>
     <button class="m-act" id="miniExpand" aria-label="Return to player" title="Return to the player"></button>
-    <button class="m-act" id="miniSplit" aria-label="Splitscreen" title="Splitscreen — two videos side by side"></button>
+    <button class="m-act" id="miniSplit" aria-label="Splitscreen" title="Splitscreen: two videos side by side"></button>
     <button class="m-act" id="miniClose" aria-label="Dismiss" title="Dismiss"></button>
   </div>
   <span class="mini-prog" id="miniProg"></span>
@@ -771,7 +795,7 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
     <p class="lock-sub" id="lockSub">Enter your 6-digit passcode to continue.</p>
     <div class="digits" id="lockRow"></div>
     <p class="lock-err" id="lockErr" role="alert"></p>
-    <p class="lock-note">Local lock only — it lives in this browser. Clearing this site's browser data resets it.</p>
+    <p class="lock-note">Local lock only. It lives in this browser. Clearing this site's browser data resets it.</p>
   </div>
 </div>
 
@@ -818,6 +842,7 @@ const I={
   mini:S('<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><rect x="11" y="10.5" width="8" height="6.5" rx="1.2" fill="currentColor" stroke="none"/>'),
   expand:S('<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m9 15 6-6"/><path d="M15 13.5V9h-4.5"/>'),
   splitv:S('<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M12.5 4.5v15"/>'),
+  zoom:S('<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/>'),
   x:S('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
   rep:S('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'),
   next2:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l9-7z"/><path d="M18.5 5h2v14h-2z"/></svg>'
@@ -866,7 +891,7 @@ function load(){
   });
 }
 function save(){
-  try{localStorage.setItem(KEY2,JSON.stringify(vids));}catch(e){toast('Browser storage is full — links may not persist');}
+  try{localStorage.setItem(KEY2,JSON.stringify(vids));}catch(e){toast('Browser storage is full, so links may not persist');}
 }
 let thumbSaveTimer=null;
 function persistThumbs(){
@@ -1079,7 +1104,7 @@ function helpModal(){
     +row('M','Mute')+row('F','Fullscreen')
     +row('N / P','Next / previous video')+row('C','Cycle fit mode')
     +row('I','Picture in picture')+row('0 – 9','Jump to %')
-    +row('S','Splitscreen (two videos side by side)')
+    +row('S','Splitscreen (two videos side by side)')+row('Z','Zoom in on the video (Z or Esc to leave)')
     +row('1 / 2 · Y · W · V','Splitscreen: pick pane · sync · swap · layout')
     +row('/','Search vault')+row('Esc','Exit fullscreen / close player')
     +'</div><div class="m-row"><button class="btn-ghost2" data-close>Close</button></div>');
@@ -1088,7 +1113,7 @@ function helpModal(){
 /* ================= player ================= */
 const player=$('#player'),vid=$('#vid'),pTitle=$('#pTitle'),
   btnBack=$('#btnBack'),btnPlay=$('#btnPlay'),btnPrev=$('#btnPrev'),btnNext=$('#btnNext'),
-  btnMute=$('#btnMute'),btnRate=$('#btnRate'),btnPip=$('#btnPip'),btnFit=$('#btnFit'),btnFs=$('#btnFs'),btnHelp=$('#btnHelp'),
+  btnMute=$('#btnMute'),btnRate=$('#btnRate'),btnPip=$('#btnPip'),btnFit=$('#btnFit'),btnFs=$('#btnFs'),btnHelp=$('#btnHelp'),btnZoom=$('#btnZoom'),
   seek=$('#seek'),fill=$('#fill'),buf=$('#buf'),knob=$('#knob'),tip=$('#tip'),timeLbl=$('#timeLbl'),
   vol=$('#vol'),bigPlay=$('#bigPlay'),spin=$('#spin'),errMsg=$('#errMsg'),ratePop=$('#ratePop'),
   btnMini=$('#btnMini'),emdReplay=$('#emdReplay'),emdNext=$('#emdNext'),
@@ -1097,12 +1122,90 @@ const player=$('#player'),vid=$('#vid'),pTitle=$('#pTitle'),
   mini2=$('#mini2'),mini2Slot=$('#mini2Slot'),mini2Title=$('#mini2Title'),mini2Play=$('#mini2Play'),
   mini2Expand=$('#mini2Expand'),mini2Close=$('#mini2Close'),mini2Prog=$('#mini2Prog');
 btnBack.innerHTML=I.back;btnPlay.innerHTML=I.play;btnPrev.innerHTML=I.prev;btnNext.innerHTML=I.next;
-btnMute.innerHTML=I.vol;btnPip.innerHTML=I.pip;btnFit.innerHTML=I.fit;btnFs.innerHTML=I.max;btnHelp.innerHTML=I.help;bigPlay.innerHTML=I.play;
+btnMute.innerHTML=I.vol;btnPip.innerHTML=I.pip;btnFit.innerHTML=I.fit;btnZoom.innerHTML=I.zoom;btnFs.innerHTML=I.max;btnHelp.innerHTML=I.help;bigPlay.innerHTML=I.play;
 btnMini.innerHTML=I.mini;
 miniExpand.innerHTML=I.expand;miniSplit.innerHTML=I.splitv;miniClose.innerHTML=I.x;
 mini2Play.innerHTML=I.play;mini2Expand.innerHTML=I.expand;mini2Close.innerHTML=I.x;
 emdReplay.innerHTML=I.rep+'<span>Replay</span>';
 emdNext.innerHTML=I.next2+'<span>Next</span>';
+
+/* ================= zoom =================
+   Zoom button (or Z): the cursor turns into a magnifier and a click on the video
+   zooms in right there. While zoomed, the scroll wheel changes the level, dragging
+   pans, and Z or Esc leaves zoom mode. Works in the full player and in each split pane. */
+let zoomHinted=false;
+function makeZoom(video,host,btn){
+  const ZMAX=8,ZSTART=2.5,ZMIN=1.12;
+  const z={state:'off',s:1,tx:0,ty:0};
+  let drag=null,raf=0,anim=0,lastX=-1,lastY=-1;
+  host.addEventListener('pointermove',e=>{lastX=e.clientX;lastY=e.clientY;},{passive:true});
+  function clamp(){
+    const r=host.getBoundingClientRect();
+    z.tx=Math.min(0,Math.max(r.width*(1-z.s),z.tx));
+    z.ty=Math.min(0,Math.max(r.height*(1-z.s),z.ty));
+  }
+  function paint(){raf=0;video.style.transform=z.s>1?'translate3d('+z.tx+'px,'+z.ty+'px,0) scale('+z.s+')':'';}
+  function queue(){if(!raf)raf=requestAnimationFrame(paint);}
+  function setState(st){
+    z.state=st;
+    host.classList.toggle('zoom-aim',st==='aim');
+    host.classList.toggle('zoom-on',st==='zoomed');
+    if(btn)btn.setAttribute('aria-pressed',String(st!=='off'));
+  }
+  /* zoom to level ns while keeping the point under the cursor fixed */
+  function zoomAt(cx,cy,ns){
+    const r=host.getBoundingClientRect(),mx=cx-r.left,my=cy-r.top;
+    ns=Math.min(ZMAX,ns);const k=ns/z.s;
+    z.tx=mx-(mx-z.tx)*k;z.ty=my-(my-z.ty)*k;z.s=ns;
+    clamp();
+    video.style.transformOrigin='0 0';video.style.willChange='transform';
+    queue();
+  }
+  z.exit=function(){
+    if(z.state==='off')return;
+    if(raf){cancelAnimationFrame(raf);raf=0;}
+    clearTimeout(anim);drag=null;
+    z.s=1;z.tx=0;z.ty=0;
+    video.style.transition='';video.style.transform='';video.style.transformOrigin='';video.style.willChange='';
+    host.classList.remove('zoom-drag');
+    setState('off');
+  };
+  z.toggle=function(useCursor){
+    if(z.state!=='off'){z.exit();return;}
+    const r=host.getBoundingClientRect();
+    let cx=r.left+r.width/2,cy=r.top+r.height/2;
+    if(useCursor&&lastX>=r.left&&lastX<=r.right&&lastY>=r.top&&lastY<=r.bottom){cx=lastX;cy=lastY;}
+    video.style.transition='transform .18s var(--ease)';
+    clearTimeout(anim);anim=setTimeout(()=>{video.style.transition='';},220);
+    zoomAt(cx,cy,ZSTART);
+    setState('zoomed');
+    if(!zoomHinted){zoomHinted=true;toast('Scroll to change the zoom, drag to move around. Z or Esc to leave.');}
+  };
+  z.refit=function(){if(z.state==='zoomed'){clamp();queue();}};
+  video.addEventListener('wheel',e=>{
+    if(z.state!=='zoomed')return;
+    e.preventDefault();
+    const dy=e.deltaMode===1?e.deltaY*33:e.deltaY;
+    const ns=z.s*Math.exp(-dy*0.002);
+    if(ns<ZMIN){z.exit();return;}
+    zoomAt(e.clientX,e.clientY,ns);
+  },{passive:false});
+  video.addEventListener('pointerdown',e=>{
+    if(z.state!=='zoomed'||e.button!==0)return;
+    drag={x:e.clientX,y:e.clientY,tx:z.tx,ty:z.ty,moved:false};
+    try{video.setPointerCapture(e.pointerId);}catch(x){}
+  });
+  video.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved){if(Math.abs(dx)+Math.abs(dy)<4)return;drag.moved=true;host.classList.add('zoom-drag');}
+    z.tx=drag.tx+dx;z.ty=drag.ty+dy;clamp();queue();
+  });
+  const end=()=>{drag=null;host.classList.remove('zoom-drag');};
+  video.addEventListener('pointerup',end);video.addEventListener('pointercancel',end);
+  return z;
+}
+const zoomMain=makeZoom(vid,player,btnZoom);
 
 /* Second video element for concurrent playback (splitscreen / corner mini). */
 const vid2=document.createElement('video');
@@ -1111,7 +1214,7 @@ mini2Slot.appendChild(vid2);
 
 let scrubbing=false,idleT=null,pendResume=0,lastSave=0,wasVol=0.9,rateOpen=false,endedT=null,rafId=null,
     pendQuiet=false,cur2=null,pend2=0,lastSave2=0,pState=null;
-/* pState — where the primary player lives: null | 'full' | 'mini' | 'split' */
+/* pState, where the primary player lives: null | 'full' | 'mini' | 'split' */
 const FITS=[['contain','Fit: Contain'],['cover','Fit: Cover'],['fill','Fit: Stretch']];let fitI=0;
 const RATES=[0.5,0.75,1,1.25,1.5,2];
 
@@ -1126,6 +1229,7 @@ function exitFsIfAny(){
    keeps it playing; body lock only applies to the full overlay so the vault
    stays scrollable and clickable next to the mini / split pane. */
 function setSlot(mode){
+  zoomMain.exit();
   if(mode==='split'){enterSplit();return;}
   if(mode==='mini'){
     exitFsIfAny();
@@ -1170,7 +1274,7 @@ function fitBox(el,videoEl,maxH,maxW){
 }
 function sizeMini(){if(miniBox.classList.contains('show'))fitBox(miniBox,vid,230,460);}
 function sizeMini2(){if(mini2.classList.contains('show'))fitBox(mini2,vid2,190,380);}
-window.addEventListener('resize',()=>{sizeMini();sizeMini2();});
+window.addEventListener('resize',()=>{sizeMini();sizeMini2();zoomMain.refit();panes.forEach(p=>p.zoom.refit());});
 
 /* --- concurrent second video (bottom-left mini) --- */
 function stopSecondary(){
@@ -1211,7 +1315,7 @@ function swapSecondary(){
   if(!cur||!cur2)return;
   const a={rec:cur,time:vid.currentTime,paused:vid.paused,rate:vid.playbackRate};
   const b={rec:cur2,time:vid2.currentTime,paused:vid2.paused,rate:vid2.playbackRate};
-  cur=b.rec;cur2=a.rec;
+  cur=b.rec;cur2=a.rec;zoomMain.exit();
   pTitle.textContent=cur.title;miniTitle.textContent=cur.title;mini2Title.textContent=cur2.title;
   errMsg.classList.remove('show');bigPlay.classList.remove('show');
   spin.classList.add('show');
@@ -1232,6 +1336,7 @@ function toggleFs(){
   else goFs();
 }
 function loadCur(){
+  zoomMain.exit();
   errMsg.classList.remove('show');spin.classList.add('show');
   pendResume=(cur.pos>8&&cur.dur&&cur.pos<cur.dur-5)?cur.pos:0;pendQuiet=false;
   miniTitle.textContent=cur.title;miniProg.style.width='0';
@@ -1261,10 +1366,11 @@ function volSync(){
 }
 function setVol(x){vid.volume=Math.min(1,Math.max(0,x));vid.muted=vid.volume===0;if(vid.volume>0)wasVol=vid.volume;volSync();try{localStorage.setItem(VKEY,String(vid.volume));}catch(e){}}
 function muteToggle(){if(!vid.muted&&vid.volume===0)setVol(wasVol||0.9);else vid.muted=!vid.muted;volSync();}
-function wake(){player.classList.remove('idle');clearTimeout(idleT);
+let lastWake=0;
+function wake(){const n=performance.now();if(n-lastWake<200&&!player.classList.contains('idle'))return;lastWake=n;player.classList.remove('idle');clearTimeout(idleT);
   idleT=setTimeout(()=>{if(!vid.paused&&!rateOpen)player.classList.add('idle');},2600);}
 
-/* progress UI — transform-based, driven by rAF while playing */
+/* progress UI, transform-based, driven by rAF while playing */
 function updateProgressUI(){
   const d=vid.duration||0;
   const p=d?Math.min(1,vid.currentTime/d):0;
@@ -1300,15 +1406,15 @@ vid.addEventListener('ended',()=>{
   else bigPlay.classList.add('show');
 });
 vid.addEventListener('error',()=>{if(!vid.src)return;spin.classList.remove('show');errMsg.classList.add('show');});
-vid.addEventListener('timeupdate',()=>{if(!scrubbing)updateProgressUI();savePos();});
+vid.addEventListener('timeupdate',()=>{if(!scrubbing&&!rafId)updateProgressUI();savePos();});
 vid.addEventListener('progress',()=>{
   try{if(vid.buffered.length&&vid.duration)buf.style.transform='scaleX('+Math.min(1,vid.buffered.end(vid.buffered.length-1)/vid.duration)+')';}catch(e){}
 });
 
 /* click & double-click on video (works in the full player and in the corner mini) */
 let cT=null;
-vid.addEventListener('click',()=>{if(cT)return;cT=setTimeout(()=>{cT=null;toggle();},220);});
-vid.addEventListener('dblclick',()=>{clearTimeout(cT);cT=null;if(pState==='mini')setSlot('full');else toggleFs();});
+vid.addEventListener('click',()=>{if(zoomMain.state!=='off'||cT)return;cT=setTimeout(()=>{cT=null;toggle();},220);});
+vid.addEventListener('dblclick',()=>{clearTimeout(cT);cT=null;if(zoomMain.state!=='off')return;if(pState==='mini')setSlot('full');else toggleFs();});
 bigPlay.addEventListener('click',toggle);
 btnPlay.addEventListener('click',toggle);
 btnBack.addEventListener('click',closePlayer);
@@ -1355,7 +1461,7 @@ renderEndMode();
 document.addEventListener('fullscreenchange',()=>{
   btnFs.innerHTML=document.fullscreenElement?I.min:I.max;
   if(window.spFs)spFs.innerHTML=document.fullscreenElement?I.min:I.max;
-  syncCardCV();
+  syncCardCV();zoomMain.refit();panes.forEach(p=>p.zoom.refit());
   /* floating UI must live inside the fullscreen element to stay visible */
   const fsEl=document.fullscreenElement;
   [ratePop,toastEl,modal].forEach(el=>{
@@ -1364,6 +1470,7 @@ document.addEventListener('fullscreenchange',()=>{
   });
 });
 vol.addEventListener('input',()=>setVol(+vol.value));
+btnZoom.addEventListener('click',()=>{if(pState==='full')zoomMain.toggle();});
 btnFit.addEventListener('click',()=>{fitI=(fitI+1)%FITS.length;applyFit();toast(FITS[fitI][1]);});
 if(!('pictureInPictureEnabled'in document))btnPip.style.display='none';
 btnPip.addEventListener('click',()=>{
@@ -1423,6 +1530,7 @@ document.addEventListener('pointerdown',e=>{
 
 /* close */
 function closePlayer(){
+  zoomMain.exit();
   if(pState==='split'){closeSplit();return;}
   const watched=cur;
   savePos();clearTimeout(endedT);
@@ -1474,15 +1582,17 @@ function mkPane(i){
    +'<span class="time">0:00 / 0:00</span><div class="spacer"></div>'
    +'<div class="vol-wrap"><button class="icon-btn" data-a="mute" aria-label="Mute"></button><input type="range" min="0" max="1" step="0.01" aria-label="Volume"></div>'
    +'<button class="icon-btn rate" data-a="rate" aria-label="Playback speed">1\u00d7</button>'
+   +'<button class="icon-btn" data-a="zoom" aria-label="Zoom in on this video" aria-pressed="false" title="Zoom in (Z). Press again or Esc to leave"></button>'
    +'<button class="icon-btn" data-a="fit" aria-label="Cycle video fit"></button></div></div>';
   const q=s=>el.querySelector(s);
   const P={i,el,v:q('video'),rec:null,scrub:false,fitI:0,wasVol:.9,pend:0,lastSave:0,
     title:q('.sp-title'),big:q('.bigplay'),spin:q('.spin'),err:q('.errmsg'),seek:q('.seek'),fill:q('.fill'),buf:q('.buf'),
     knob:q('.knob'),tip:q('.tip'),time:q('.time'),vol:q('input[type=range]'),
-    bPlay:q('[data-a=play]'),bMute:q('[data-a=mute]'),bRate:q('[data-a=rate]'),bFit:q('[data-a=fit]')};
+    bPlay:q('[data-a=play]'),bMute:q('[data-a=mute]'),bRate:q('[data-a=rate]'),bFit:q('[data-a=fit]'),bZoom:q('[data-a=zoom]')};
   q('[data-a=choose].icon-btn').innerHTML=I.film;q('[data-a=clear]').innerHTML=I.x;
-  P.big.innerHTML=I.play;P.bPlay.innerHTML=I.play;P.bMute.innerHTML=I.vol;P.bFit.innerHTML=I.fit;
-  P.v.volume=0.9;
+  P.big.innerHTML=I.play;P.bPlay.innerHTML=I.play;P.bMute.innerHTML=I.vol;P.bFit.innerHTML=I.fit;P.bZoom.innerHTML=I.zoom;
+  P.v.volume=0.9;P.v.loop=true;
+  P.zoom=makeZoom(P.v,el,P.bZoom);
   return P;
 }
 const panes=[mkPane(0),mkPane(1)];
@@ -1501,6 +1611,7 @@ function pVol(p){
 function pPlay(p){const v=p.v;if(!p.rec)return;
   if(v.paused){const r=v.play();if(r&&r.catch)r.catch(()=>{});}else v.pause();}
 function pLoad(p,rec,time,paused,rate){
+  p.zoom.exit();
   if(p.rec&&p.rec!==rec)pSave(p);
   p.rec=rec;p.el.classList.add('has-video');
   p.title.textContent=rec.title;p.err.classList.remove('show');p.big.classList.remove('show');p.spin.classList.add('show');
@@ -1520,6 +1631,7 @@ function pSave(p,force){
   const n=Date.now();if(force||n-p.lastSave>3000){p.lastSave=n;save();}
 }
 function pStop(p){
+  p.zoom.exit();
   if(p.rec)pSave(p,true);
   try{p.v.pause();}catch(e){}
   p.v.removeAttribute('src');try{p.v.load();}catch(e){}
@@ -1555,8 +1667,8 @@ panes.forEach(p=>{
   v.addEventListener('volumechange',()=>pVol(p));
   /* click video toggles play (single click) */
   let ct=null;
-  v.addEventListener('click',()=>{if(ct)return;ct=setTimeout(()=>{ct=null;pPlay(p);syncFrom(p,'toggle');},220);});
-  v.addEventListener('dblclick',()=>{clearTimeout(ct);ct=null;spToggleFs();});
+  v.addEventListener('click',()=>{if(p.zoom.state!=='off'||ct)return;ct=setTimeout(()=>{ct=null;pPlay(p);syncFrom(p,'toggle');},220);});
+  v.addEventListener('dblclick',()=>{clearTimeout(ct);ct=null;if(p.zoom.state!=='off')return;spToggleFs();});
   /* seek bar */
   const pct=e=>{const r=p.seek.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));};
   const seekTo=e=>{if(!v.duration)return;const f=pct(e);v.currentTime=f*v.duration;p.fill.style.transform='scaleX('+f+')';p.knob.style.left=(f*100)+'%';syncFrom(p,'seek');};
@@ -1572,7 +1684,8 @@ panes.forEach(p=>{
     if(a==='play'||a==='big'){pPlay(p);syncFrom(p,'toggle');}
     else if(a==='mute'){if(!v.muted&&v.volume===0){v.volume=p.wasVol||.9;v.muted=false;}else v.muted=!v.muted;}
     else if(a==='rate'){const i=RATES.indexOf(v.playbackRate);const r=RATES[(i+1)%RATES.length];v.playbackRate=r;v.defaultPlaybackRate=r;p.bRate.textContent=r+'\u00d7';syncFrom(p,'rate');}
-    else if(a==='fit'){p.fitI=(p.fitI+1)%FITS.length;v.style.objectFit=FITS[p.fitI][0];toast('Pane '+(p.i+1)+' — '+FITS[p.fitI][1]);}
+    else if(a==='fit'){p.fitI=(p.fitI+1)%FITS.length;v.style.objectFit=FITS[p.fitI][0];toast('Pane '+(p.i+1)+': '+FITS[p.fitI][1]);}
+    else if(a==='zoom')p.zoom.toggle();
     else if(a==='choose')openPick(p.i);
     else if(a==='clear'){pStop(p);}
   });
@@ -1599,19 +1712,21 @@ function openPick(i){
   spPickList.innerHTML='';
   const list=order.map(id=>vids.find(v=>v.id===id)).filter(Boolean);
   if(!list.length){const d=document.createElement('div');d.className='sp-none';d.textContent='Your vault is empty. Close splitscreen and add a video link first.';spPickList.appendChild(d);}
+  const frag=document.createDocumentFragment();
   list.forEach(v=>{
-    const b=document.createElement('button');b.className='sp-row';b.dataset.id=v.id;
+    const b=document.createElement('button');b.className='sp-row';b.dataset.id=v.id;b.title=v.title;
     const th=document.createElement('div');th.className='th';
-    if(v.hasThumb&&THUMBS[v.id]){const im=new Image();im.src=THUMBS[v.id];im.alt='';th.appendChild(im);}else th.innerHTML=I.film;
+    if(v.hasThumb&&THUMBS[v.id]){const im=new Image();im.decoding='async';im.loading='lazy';im.src=THUMBS[v.id];im.alt='';th.appendChild(im);}else th.innerHTML=I.film;
     const tx=document.createElement('div');tx.className='tx';
     const tt=document.createElement('div');tt.className='tt';tt.textContent=v.title;
     const ss=document.createElement('div');ss.className='ss';
-    ss.textContent=v.dur?fmtTime(v.dur)+(v.pos>8?' · at '+fmtTime(v.pos):''):'—';
+    ss.textContent=v.dur?fmtTime(v.dur)+(v.pos>8?' · at '+fmtTime(v.pos):''):'--:--';
     tx.appendChild(tt);tx.appendChild(ss);b.appendChild(th);b.appendChild(tx);
     const here=panes.find(p=>p.rec===v);
     if(here){const m=document.createElement('span');m.className='on';m.textContent='Pane '+(here.i+1);b.appendChild(m);}
-    spPickList.appendChild(b);
+    frag.appendChild(b);
   });
+  spPickList.appendChild(frag);
   spPick.classList.add('show');
   const f=spPickList.querySelector('.sp-row');if(f)f.focus();
 }
@@ -1621,7 +1736,7 @@ spPickList.addEventListener('click',e=>{
   const rec=vids.find(v=>v.id===b.dataset.id);if(!rec)return;
   const p=panes[spPickFor];
   const o=other(p);
-  /* same video in the other pane is fine — they are independent players */
+  /* same video in the other pane is fine, they are independent players */
   pLoad(p,rec);setActive(p.i);closePick();
   if(spSyncOn&&o.rec){/* nothing: sync only ties transport actions */}
   if(p.i===1&&!spHinted&&!p.v.muted===false){}
@@ -1635,7 +1750,9 @@ function splitLoad(id){
 }
 
 /* idle UI */
+let lastSpWake=0;
 function spWake(){
+  const n=performance.now();if(n-lastSpWake<200&&!splitView.classList.contains('idle'))return;lastSpWake=n;
   splitView.classList.remove('idle');clearTimeout(spIdleT);
   spIdleT=setTimeout(()=>{if(splitView.classList.contains('open')&&panes.some(p=>p.rec&&!p.v.paused)&&!spPick.classList.contains('show'))splitView.classList.add('idle');},2800);
 }
@@ -1644,7 +1761,7 @@ splitView.addEventListener('pointermove',spWake);splitView.addEventListener('poi
 /* enter / leave */
 function enterSplit(){
   if(pState==='split')return;
-  exitFsIfAny();clearTimeout(endedT);
+  exitFsIfAny();clearTimeout(endedT);zoomMain.exit();
   let L=null,R=null;
   if(cur){savePos();L={rec:cur,time:vid.currentTime,paused:vid.paused,rate:vid.playbackRate};}
   if(cur2){R={rec:cur2,time:vid2.currentTime,paused:vid2.paused,rate:vid2.playbackRate};}
@@ -1668,7 +1785,7 @@ function enterSplit(){
   if(R)pLoad(panes[1],R.rec,R.time,R.paused,R.rate);
   if(!L&&!R)openPick(0);
   else if(!R){openPick(1);}
-  if(R||L){if(!spHinted){spHinted=true;toast('Pane 2 starts muted — use its speaker button for sound');}}
+  if(R||L){if(!spHinted){spHinted=true;toast('Pane 2 starts muted. Use its speaker button for sound');}}
 }
 function teardownSplit(){
   clearTimeout(spIdleT);closePick();exitFsIfAny();
@@ -1717,7 +1834,7 @@ function spToggleFs(){
 }
 function spToggleSync(){
   spSyncOn=!spSyncOn;spSync.setAttribute('aria-pressed',String(spSyncOn));
-  toast(spSyncOn?'Sync on — play, pause and seek move together':'Sync off — each pane is independent');
+  toast(spSyncOn?'Sync on: play, pause and seek move together':'Sync off: each pane is independent');
   if(spSyncOn){const a=panes[0],b=panes[1];
     if(a.rec&&b.rec){const src=panes[spActive].rec?panes[spActive]:(a.rec?a:b),o=other(src);
       if(!src.v.paused&&o.v.paused){const r=o.v.play();if(r&&r.catch)r.catch(()=>{});}
@@ -1735,7 +1852,9 @@ btnSplitTop.addEventListener('click',()=>{if(unlocked)enterSplit();});
 
 function splitKeys(e){
   const k=e.key.toLowerCase(),p=panes[spActive],v=p.v;
-  if(e.key==='Escape'){if(spPick.classList.contains('show')){closePick();return;}if(!document.fullscreenElement)closeSplit();return;}
+  if(e.key==='Escape'){if(spPick.classList.contains('show')){closePick();return;}
+    const zp=p.zoom.state!=='off'?p:panes.find(x=>x.zoom.state!=='off');if(zp){zp.zoom.exit();return;}
+    if(!document.fullscreenElement)closeSplit();return;}
   if(spPick.classList.contains('show')){return;}
   if(e.key===' '||k==='k'){e.preventDefault();pPlay(p);syncFrom(p,'toggle');}
   else if(k==='b'){const any=panes.some(x=>x.rec&&!x.v.paused);panes.forEach(x=>{if(!x.rec)return;if(any)x.v.pause();else{const r=x.v.play();if(r&&r.catch)r.catch(()=>{});}});}
@@ -1749,6 +1868,7 @@ function splitKeys(e){
   else if(k==='m'){v.muted=!v.muted;}
   else if(k==='f')spToggleFs();
   else if(k==='c')p.bFit.click();
+  else if(k==='z')p.zoom.toggle(true);
   else if(k==='w')spSwapPanes();
   else if(k==='y')spToggleSync();
   else if(k==='v')spToggleLayout();
@@ -1770,6 +1890,7 @@ function playerKeys(e){
   if(pState==='split'){splitKeys(e);return;}
   const k=e.key.toLowerCase();
   if(k==='s'&&pState==='full'){enterSplit();return;}
+  if(k==='z'&&pState==='full'){zoomMain.toggle(true);return;}
   if(e.key===' '||k==='k'){e.preventDefault();toggle();}
   else if(e.key==='ArrowRight')nudge(5);
   else if(e.key==='ArrowLeft')nudge(-5);
@@ -1784,7 +1905,7 @@ function playerKeys(e){
   else if(k==='c')btnFit.click();
   else if(k==='i')btnPip.click();
   else if(e.key==='?')helpModal();
-  else if(e.key==='Escape'){if(!document.fullscreenElement&&!rateOpen)closePlayer();}
+  else if(e.key==='Escape'){if(zoomMain.state!=='off'){zoomMain.exit();return;}if(!document.fullscreenElement&&!rateOpen)closePlayer();}
   else if(/^[0-9]$/.test(e.key)&&vid.duration){vid.currentTime=vid.duration*(+e.key)/10;}
 }
 
@@ -1798,7 +1919,7 @@ function buildBackupData(){
   };
 }
 function exportBackup(){
-  if(!vids.length){toast('Vault is empty — nothing to back up yet');return;}
+  if(!vids.length){toast('Vault is empty, so there is nothing to back up yet');return;}
   const data=buildBackupData();
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');
@@ -1806,7 +1927,7 @@ function exportBackup(){
   a.download='carmine-backup-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast('Backup downloaded — '+data.count+' video'+(data.count===1?'':'s')+' with watch positions');
+  toast('Backup downloaded: '+data.count+' video'+(data.count===1?'':'s')+' with watch positions');
 }
 function importBackupObject(obj){
   try{
@@ -1927,7 +2048,7 @@ function showLock(mode){
     makeDigits(lockRow,code=>{
       if(code===firstCode){saveLock(code);unlockVault(true);}
       else{
-        lockErr.textContent='Codes did not match — start again.';
+        lockErr.textContent='Codes did not match. Start again.';
         shake(lockRow);
         setTimeout(()=>{lockErr.textContent='';showLock('setup');},600);
       }
@@ -1938,7 +2059,7 @@ function showLock(mode){
     const h=makeDigits(lockRow,code=>{
       const rec=readLockRec();
       if(rec&&hashCode(code,rec.s)===rec.h){unlockVault(false);return;}
-      lockErr.textContent='Wrong passcode — try again.';
+      lockErr.textContent='Wrong passcode. Try again.';
       shake(lockRow);
       setTimeout(()=>{lockErr.textContent='';h.clear(true);},500);
     });
@@ -1950,7 +2071,7 @@ function unlockVault(fresh){
   lockEl.classList.remove('show');
   document.body.classList.remove('locked');
   renderGrid();
-  if(fresh)toast('Passcode set — your vault is now protected');
+  if(fresh)toast('Passcode set. Your vault is now protected');
 }
 function changePasscodeModal(){
   openModal('<h3>Change passcode</h3>'
@@ -1973,7 +2094,7 @@ function changePasscodeModal(){
       $('#pcStageC').hidden=false;
       makeDigits(stageC,c=>{
         if(c===n){saveLock(n);closeModal();toast('Passcode updated');}
-        else{fail('Codes did not match — enter the confirmation again.');shake(stageC);armConfirm(n);}
+        else{fail('Codes did not match. Enter the confirmation again.');shake(stageC);armConfirm(n);}
       }).focus();
     };
     makeDigits(stageB,n=>armConfirm(n)).focus();
@@ -2062,11 +2183,13 @@ function playCue(name){
   }
 }
 updateSoundToggle();
-import('https://esm.sh/cuelume@0.1.2').then(module=>{
+/* load the sound engine when the browser is idle so it never competes with first paint */
+const loadCue=()=>import('https://esm.sh/cuelume@0.1.2').then(module=>{
   cuelume=module;
   if(typeof cuelume.bind==='function')cuelume.bind();
   if(typeof cuelume.setEnabled==='function')cuelume.setEnabled(soundEnabled);
 }).catch(()=>{});
+if(window.requestIdleCallback)requestIdleCallback(loadCue,{timeout:4000});else setTimeout(loadCue,1500);
 soundToggle.addEventListener('click',()=>{
   soundEnabled=!soundEnabled;
   try{localStorage.setItem(SOUND_KEY,String(soundEnabled));}catch(e){}
