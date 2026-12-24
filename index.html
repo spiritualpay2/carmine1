@@ -472,6 +472,10 @@ main{max-width:1520px;padding:28px clamp(16px,3vw,40px) 80px}
    inputs inside it stay clean and show a bronze caret. */
 .field input{color:var(--ink);caret-color:var(--red)}
 .field input:focus-visible{outline:0;box-shadow:none!important}
+/* taller caret, and upright placeholders so slanted letters don't cross it */
+.topbar .field input{font-size:14px;line-height:20px;height:22px;padding:0 0 0 2px;caret-color:#ffc58a}
+.topbar .field input::placeholder{font-style:normal;font-size:13px}
+.topbar .addbar .field{min-width:0}
 .field input::selection{background:rgba(225,165,104,.30);color:var(--ink)}
 .ren{caret-color:var(--red)}
 
@@ -638,6 +642,17 @@ body.lock .ambient{display:none}
 
 /* ---------- library tabs (Videos / Images) ---------- */
 [hidden]{display:none!important}
+.sortbar{display:flex;flex-wrap:wrap;gap:8px;align-self:center}
+.sortopt{display:inline-flex;overflow:hidden;border-radius:7px;background:rgba(20,15,12,.72);border:1px solid rgba(255,255,255,.12)}
+.sortopt button{border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:11.5px;height:30px}
+.sortopt button:hover{color:var(--ink)}
+.sortopt .sortpick{padding:0 10px}
+.sortopt .sortpick[aria-pressed="true"]{background:var(--foreground);color:var(--background)}
+.sortopt .sortstar{width:30px;display:grid;place-items:center;border-left:1px solid rgba(255,255,255,.08)}
+.sortopt .sortstar svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.sortopt .sortstar[aria-pressed="true"]{color:#e1a568}
+.sortopt .sortstar[aria-pressed="true"] svg{fill:currentColor}
+.metarow{flex-wrap:wrap}
 .tabs{height:36px;display:inline-flex;flex:none;overflow:hidden;border-radius:7px;
   background:rgba(20,15,12,.72);border:1px solid rgba(255,255,255,.12)}
 .tabs .tab{display:inline-flex;align-items:center;gap:6px;padding:0 13px;border:0;background:transparent;
@@ -1157,6 +1172,7 @@ body.lock .ambient{display:none}
 <main id="vidMain">
   <div class="metarow">
     <span id="stats"></span>
+    <div class="sortbar" role="group" aria-label="Sort videos"></div>
     <button class="ghost" id="btnClear">Clear vault</button>
   </div>
   <section id="grid" class="grid" aria-label="Video gallery"></section>
@@ -1176,6 +1192,7 @@ body.lock .ambient{display:none}
 <main id="imgMain" class="imgmain" hidden>
   <div class="metarow">
     <span id="stats2"></span>
+    <div class="sortbar" role="group" aria-label="Sort images"></div>
     <span class="spacer"></span>
     <button class="ghost" id="btnClear2">Clear gallery</button>
   </div>
@@ -1708,6 +1725,56 @@ const io=('IntersectionObserver'in window)?new IntersectionObserver(es=>{
     const v=vids.find(x=>x.id===card.dataset.id);if(v)ensureThumb(v);}});
 },{rootMargin:'120px'}):null;
 
+/* ================= sorting =================
+   sortMode is what's on screen now; defaultSort (the starred one) is what
+   every unlock starts with, and it travels in the backup file. */
+const SKEY='carmine.sort.default.v1';
+const SORTS=[['oldest','Oldest added'],['newest','Newest added'],['recent','Recently viewed']];
+const isSort=m=>SORTS.some(o=>o[0]===m);
+let defaultSort='newest';
+try{const m=localStorage.getItem(SKEY);if(isSort(m))defaultSort=m;}catch(e){}
+let sortMode=defaultSort;
+function sortItems(list){
+  const out=list.slice();
+  /* arrays are newest-first, so reverse them to break ties for oldest-first */
+  if(sortMode==='oldest')return out.reverse().sort((a,b)=>(a.added||0)-(b.added||0));
+  if(sortMode==='newest')return out.sort((a,b)=>(b.added||0)-(a.added||0));
+  return out.sort((a,b)=>(b.viewed||0)-(a.viewed||0)||(b.added||0)-(a.added||0));
+}
+function markViewed(rec,isImage){
+  if(!rec)return;
+  rec.viewed=Date.now();
+  if(isImage)idbPut(rec);else save();
+}
+function paintSortBars(){
+  const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>';
+  const html=SORTS.map(([m,label])=>{
+    const def=m===defaultSort,tip=def?label+' is your default':'Make '+label.toLowerCase()+' the default';
+    return '<span class="sortopt"><button type="button" class="sortpick" data-sort="'+m+'" aria-pressed="'+(m===sortMode)+'">'+label+'</button>'
+      +'<button type="button" class="sortstar" data-star="'+m+'" aria-pressed="'+def+'" aria-label="'+tip+'" title="'+tip+'">'+star+'</button></span>';
+  }).join('');
+  document.querySelectorAll('.sortbar').forEach(el=>{el.innerHTML=html;});
+}
+function refreshGalleries(){
+  paintSortBars();renderGrid();renderBento();
+}
+function setDefaultSort(m){
+  if(!isSort(m))return;
+  defaultSort=sortMode=m;
+  try{localStorage.setItem(SKEY,m);}catch(e){}
+}
+/* re-order only once a viewer closes, so next / previous stay stable while watching */
+function refreshRecent(){if(sortMode==='recent'){renderGrid();renderBento();}}
+document.addEventListener('click',e=>{
+  const pick=e.target.closest('[data-sort]'),star=e.target.closest('[data-star]');
+  if(pick){sortMode=pick.dataset.sort;refreshGalleries();}
+  else if(star){
+    const keep=star.dataset.star;
+    setDefaultSort(keep);refreshGalleries();
+    toast(SORTS.find(o=>o[0]===keep)[1]+' is now your default sort');
+  }
+});
+
 /* ================= render ================= */
 const grid=$('#grid'),empty=$('#empty'),noRes=$('#noRes'),statsEl=$('#stats'),searchInput=$('#searchInput');
 function cardHTML(v){
@@ -1732,7 +1799,8 @@ function updateStats(){
 }
 function renderGrid(){
   const q=searchInput.value.trim().toLowerCase();
-  const list=vids.filter(v=>!q||v.title.toLowerCase().includes(q)||v.url.toLowerCase().includes(q));
+  const list=sortItems(vids.filter(v=>!q||v.title.toLowerCase().includes(q)||v.url.toLowerCase().includes(q)));
+  document.querySelector('#vidMain .sortbar').hidden=!vids.length;
   order=list.map(v=>v.id);
   grid.innerHTML=list.map(cardHTML).join('');
   empty.style.display=vids.length?'none':'grid';
@@ -2019,6 +2087,7 @@ function setSlot(mode){
     miniBox.classList.add('show');miniBox.setAttribute('aria-hidden','false');
     sizeMini();
     updateMiniProgress();
+    refreshRecent();
   }else{
     miniBox.classList.remove('show');miniBox.setAttribute('aria-hidden','true');
     player.insertBefore(vid,player.firstChild);
@@ -2040,7 +2109,7 @@ function openPlayer(id){
   if(pState==='mini'&&cur&&cur.id===id){setSlot('full');return;}
   if(pState==='split'){splitLoad(id);return;}
   if(pState==='mini'&&cur)demoteToSecondary();
-  cur=nv;
+  cur=nv;markViewed(nv);
   swRuntime.thumbnails=[];lastThumbAt=-1;swRuntime.thumbsBlocked=false;
   $('#error-overlay').style.display='none';
   $('#resume-overlay').style.display='none';
@@ -2119,7 +2188,7 @@ function demoteToSecondary(){
 function setSecondary(id){
   const nv=vids.find(v=>v.id===id);if(!nv)return;
   if(cur2)stopSecondary();
-  playSecondaryAt(nv,0,false,vid.playbackRate);
+  markViewed(nv);playSecondaryAt(nv,0,false,vid.playbackRate);
 }
 function swapSecondary(){
   if(!cur||!cur2)return;
@@ -2228,7 +2297,7 @@ function step(d){
 function switchToVaultVideo(nv){
   if(!nv)return;
   if(cur)savePos();
-  cur=nv;
+  cur=nv;markViewed(nv);
   swRuntime.thumbnails=[];lastThumbAt=-1;swRuntime.thumbsBlocked=false;
   lastFilledPct=-1;lastBufPct=-1;lastTimeKey='';lastFloatKey='';
   clearTimeout(endedT);
@@ -3351,6 +3420,7 @@ function closePlayer(){
   cur=null;pState=null;
   syncCardCV();
   refreshCardProgress(watched);updateStats();
+  refreshRecent();
 }
 
 
@@ -3678,7 +3748,7 @@ spPickList.addEventListener('click',e=>{
   const p=panes[spPickFor];
   const o=other(p);
   /* same video in the other pane is fine, they are independent players */
-  pLoad(p,rec);setActive(p.i);closePick();
+  markViewed(rec);pLoad(p,rec);setActive(p.i);closePick();
   if(spSyncOn&&o.rec){/* nothing: sync only ties transport actions */}
   if(p.i===1&&!spHinted&&!p.v.muted===false){}
 });
@@ -3691,7 +3761,7 @@ spPick.addEventListener('click',e=>{if(e.target===spPick)closePick();});
 function splitLoad(id){
   const rec=vids.find(v=>v.id===id);if(!rec)return;
   let p=panes.find(x=>!x.rec)||panes[spActive];
-  pLoad(p,rec);setActive(p.i);
+  markViewed(rec);pLoad(p,rec);setActive(p.i);
 }
 
 /* idle UI & smooth progress rAF */
@@ -3782,6 +3852,7 @@ function closeSplit(){
   document.body.classList.remove('lock','split');
   cur=null;pState=null;syncCardCV();
   snaps.forEach(s=>{if(s)refreshCardProgress(s.rec);});updateStats();
+  refreshRecent();
 }
 function spSwapPanes(){
   const a=panes[0],b=panes[1];
@@ -3945,7 +4016,7 @@ const imgBox=$('#imgBox'),ibStage=$('#ibStage'),ibImg=$('#ibImg'),ibName=$('#ibN
 function fmtBytes(n){if(!n)return '0 B';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++;}return (i?n.toFixed(1):Math.round(n))+' '+u[i];}
 function imgFilterList(){
   const q=searchInput.value.trim().toLowerCase();
-  return imgs.filter(r=>!q||r.name.toLowerCase().includes(q));
+  return sortItems(imgs.filter(r=>!q||r.name.toLowerCase().includes(q)));
 }
 function updateImgStats(){
   stats2.textContent=imgs.length+' image'+(imgs.length===1?'':'s')+(imgs.length?' · '+fmtBytes(imgs.reduce((a,r)=>a+(r.size||0),0)):'');
@@ -3971,7 +4042,7 @@ function idbStore(mode){try{return imgDB?imgDB.transaction('imgs',mode).objectSt
 function idbPut(rec){
   return new Promise(res=>{
     try{const st=idbStore('readwrite');if(!st)return res(false);
-      const rq=st.put({id:rec.id,name:rec.name,type:rec.type,size:rec.size,added:rec.added,w:rec.w,h:rec.h,blob:rec.blob,prev:rec.prev||null});
+      const rq=st.put({id:rec.id,name:rec.name,type:rec.type,size:rec.size,added:rec.added,viewed:rec.viewed||0,w:rec.w,h:rec.h,blob:rec.blob,prev:rec.prev||null});
       rq.onsuccess=()=>res(true);rq.onerror=()=>res(false);
     }catch(e){res(false);}
   });
@@ -4167,6 +4238,7 @@ function renderBento(){
   const list=imgFilterList();
   imgNoRes.style.display=(imgs.length&&!list.length)?'block':'none';
   imgEmpty.hidden=!!imgs.length;
+  document.querySelector('#imgMain .sortbar').hidden=!imgs.length;
   const W=bento.clientWidth;
   if(!list.length||W<50){
     if(bento.firstChild){bento.querySelectorAll('.btile').forEach(unloadTile);bento.innerHTML='';bentoSig='';}
@@ -4244,6 +4316,7 @@ function showIb(){
   if(ibCurId&&ibCurId!==r.id)releaseURL(ibCurId);
   ibCurId=r.id;
   ibImg.src=acquireURL(r.id);
+  markViewed(r,true);
   ibName.textContent=r.name;
   ibDims.textContent=r.w+' × '+r.h+(r.size?' · '+fmtBytes(r.size):'');
   ibCount.textContent=(ibIdx+1)+' / '+ibList.length;
@@ -4260,6 +4333,7 @@ function closeImgBox(){
   imgBox.classList.remove('open');imgBox.setAttribute('aria-hidden','true');
   if(ibCurId){releaseURL(ibCurId);ibCurId=null;}
   ibImg.removeAttribute('src');
+  refreshRecent();
 }
 ibClose.innerHTML=I.x;ibPrev.innerHTML=I.prev;ibNext.innerHTML=I.next;ibDel.innerHTML=I.trash;ibDl.innerHTML=I.dl;
 ibClose.addEventListener('click',closeImgBox);
@@ -4483,6 +4557,7 @@ function pgShow(p,mode,idx){
   const prevId=p.pgCurId;
   p.pgCurId=r.id;
   p.pgImg.src=acquireURL(r.id);
+  if(prevId!==r.id)markViewed(r,true);
   if(prevId&&prevId!==r.id)releaseURL(prevId);
   if(!p.pgViewOn){
     p.pgViewOn=true;p.pgGrid.hidden=true;p.pgView.hidden=false;
@@ -4576,7 +4651,8 @@ function buildBackupData(){
     app:'CARMINE',type:'carmine-backup',version:1,
     exportedAt:new Date().toISOString(),
     count:vids.length,
-    videos:vids.map(v=>({url:v.url,title:v.title,added:v.added||Date.now(),dur:v.dur||0,pos:v.pos||0}))
+    preferences:{defaultSort:defaultSort},
+    videos:vids.map(v=>({url:v.url,title:v.title,added:v.added||Date.now(),dur:v.dur||0,pos:v.pos||0,viewed:v.viewed||0}))
   };
 }
 function exportBackup(){
@@ -4600,14 +4676,16 @@ function importBackupObject(obj){
       if(ex){
         if((b.pos||0)>(ex.pos||0))ex.pos=b.pos;
         if((b.dur||0)>(ex.dur||0))ex.dur=b.dur;
+        if((b.viewed||0)>(ex.viewed||0))ex.viewed=b.viewed;
         updated++;
       }else{
         vids.unshift({id:uid(),url:b.url,title:(typeof b.title==='string'&&b.title)?b.title:titleFromUrl(b.url),
-          added:b.added||Date.now(),dur:b.dur||0,pos:b.pos||0,thumbState:'idle',hasThumb:false});
+          added:b.added||Date.now(),dur:b.dur||0,pos:b.pos||0,viewed:b.viewed||0,thumbState:'idle',hasThumb:false});
         added++;
       }
     });
-    save();renderGrid();
+    if(obj.preferences)setDefaultSort(obj.preferences.defaultSort);
+    save();refreshGalleries();
     if(added||updated)toast('Restored: '+added+' added · '+updated+' updated'+(skipped?' · '+skipped+' skipped':''));
     else if(skipped)toast('Nothing new in that backup ('+skipped+' skipped)');
   }catch(e){toast('That file is not a valid CARMINE backup');}
@@ -4731,8 +4809,8 @@ function unlockVault(fresh){
   unlocked=true;
   lockEl.classList.remove('show');
   document.body.classList.remove('locked');
-  renderGrid();
-  renderBento();
+  sortMode=defaultSort;
+  refreshGalleries();
   if(fresh)toast('Passcode set. Your vault is now protected');
 }
 function changePasscodeModal(){
